@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoxPilot</title>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#131316;--s:#1c1c21;--s2:#24242b;--b:#2e2e37;--t:#ececf1;--m:#9a9aa8;--v:#8b5cf6;--v2:#a78bfa;--g:#34d399;--r:#f87171;--y:#fbbf24}
+*{box-sizing:border-box;margin:0}body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--t);display:flex;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}input,select{font:inherit;color:var(--t);background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:9px 12px;outline:none}input:focus,select:focus{border-color:var(--v)}
+aside{width:224px;background:var(--s);border-right:1px solid var(--b);padding:16px 12px;display:flex;flex-direction:column;gap:4px;transition:width .25s;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside.c{width:68px}aside.c .lb{display:none}.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:6px 10px 16px}.logo i{color:var(--v2)}
+.nav{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;color:var(--m);width:100%;text-align:left;transition:.15s}.nav:hover{background:var(--s2);color:var(--t)}.nav.a{background:rgba(139,92,246,.15);color:var(--v2)}
+main{flex:1;padding:24px;max-width:1100px;margin:0 auto;min-width:0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:20px;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.hero{display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#1f1b2e,var(--s));margin-bottom:18px}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--v);display:grid;place-items:center;flex-shrink:0;position:relative;transition:.2s;box-shadow:0 0 0 0 rgba(139,92,246,.5)}.mic:hover{transform:scale(1.05)}.mic svg{width:30px;height:30px}
+.mic.listening{background:var(--r);animation:pulse 1.3s infinite}.mic.processing{background:var(--y);animation:spin 1s linear infinite;border-radius:30%}.mic.success{background:var(--g)}.mic.error{background:#7f1d1d}.mic.off{background:var(--s2);color:var(--m)}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}@keyframes spin{to{transform:rotate(360deg)}}
+.cmd{flex:1;min-width:0}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.btn{background:var(--v);padding:9px 16px;border-radius:10px;font-weight:600;display:inline-flex;gap:6px;align-items:center}.btn:hover{filter:brightness(1.1)}.btn.g{background:var(--s2);border:1px solid var(--b);font-weight:500}.btn.d{background:var(--r);color:#1a0505}
+#st{font-size:12px;color:var(--m);margin:6px 2px;min-height:18px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--s2);border:1px solid var(--b);color:var(--m)}button.chip:hover{border-color:var(--v);color:var(--t)}
+#out{white-space:pre-wrap;margin-top:10px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--b);display:none;max-height:300px;overflow:auto}#out.ok{border-left:3px solid var(--g)}#out.no{border-left:3px solid var(--r)}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.stat b{font-size:28px;display:block}.stat span{color:var(--m);font-size:12px}
+h2{font-size:20px;margin:6px 0 14px}h3{font-size:14px;color:var(--m);font-weight:500;margin-bottom:12px}
+.task{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--b)}.task:last-child{border:0}.ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--b);display:grid;place-items:center;flex-shrink:0;color:transparent}.done .ck{background:var(--g);border-color:var(--g);color:#052e1b}.ck svg{width:14px;height:14px}.done .tt{text-decoration:line-through;color:var(--m)}.tt{flex:1;min-width:0;overflow-wrap:anywhere}
+.pr{font-size:11px;padding:2px 8px;border-radius:99px;border:0;font-weight:600}.pr.high{background:rgba(248,113,113,.15);color:var(--r)}.pr.medium{background:rgba(251,191,36,.15);color:var(--y)}.pr.low{background:rgba(52,211,153,.15);color:var(--g)}.od{color:var(--r)}.sm{font-size:12px;color:var(--m)}
+.bar{height:8px;border-radius:9px;background:var(--s2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--v),var(--v2));transition:width .6s}
+.live{border-color:var(--v)!important;font-style:italic;box-shadow:0 0 0 3px rgba(139,92,246,.2)}button:disabled{opacity:.5;cursor:default}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9;padding:16px}.modal{max-width:380px;width:100%}
+.hist{padding:10px 0;border-bottom:1px solid var(--b)}.hist pre{white-space:pre-wrap;font:inherit;color:var(--m);font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}svg text{fill:var(--m);font-size:10px}
+@media(max-width:700px){aside{width:68px}aside .lb{display:none}main{padding:14px}.hero{flex-direction:column;align-items:stretch;text-align:center}.mic{margin:auto}}
+</style></head><body>
+<aside id="sb"><div class="logo"><i data-lucide="audio-lines"></i><span class="lb">VoxPilot</span></div>
+<button class="nav a" data-v="dash"><i data-lucide="layout-dashboard"></i><span class="lb">Dashboard</span></button>
+<button class="nav" data-v="tasks"><i data-lucide="list-checks"></i><span class="lb">Tasks</span></button>
+<button class="nav" data-v="projects"><i data-lucide="folder-kanban"></i><span class="lb">Projects</span></button>
+<button class="nav" data-v="history"><i data-lucide="history"></i><span class="lb">Activity</span></button>
+<div style="flex:1"></div><div id="ai" class="sm lb" style="padding:10px"></div>
+<button class="nav" id="tg"><i data-lucide="panel-left-close"></i><span class="lb">Collapse</span></button></aside>
+<main>
+<div class="card hero"><button class="mic" id="mic" aria-label="Voice command"><i data-lucide="mic"></i></button>
+<div class="cmd"><div class="row"><input id="in" placeholder="Speak or type a command…" autocomplete="off"><button class="btn" id="go"><i data-lucide="send" style="width:16px"></i>Run</button></div>
+<div id="st" aria-live="polite"></div><div class="chips" id="ex"></div><div id="out"></div><div class="row" style="margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn g" id="undo" style="display:none"></button><label class="sm" style="margin-left:auto"><input type="checkbox" id="auto" checked style="padding:0"> Auto-run when I stop speaking</label></div></div></div><div id="plan"></div>
+<div id="view"></div></main><div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={tasks:[],projects:[],history:[]},view='dash',filt='all',qs='';
+const iso=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},today=()=>S.today||iso(new Date());
+const api=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json()};
+const icons=()=>window.lucide&&lucide.createIcons();
+const EX=['Create project Launch Week and add task write blog post high priority and add task record demo due friday','Make it low priority','Show overdue tasks','Plan my day','What should I work on?','Undo'];
+$('#ex').innerHTML=EX.map(e=>`<button class="chip">${esc(e)}</button>`).join('');$('#ex').onclick=e=>{if(e.target.matches('.chip'))send(e.target.textContent,'text')};
+function setSt(k,t){$('#mic').className='mic '+k;$('#st').textContent=t}
+let busy=false,DAILY=null,resetT;
+async function post(body){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);try{const r=await fetch('/api/command',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw new Error('Server error '+r.status);return await r.json()}finally{clearTimeout(to)}}
+async function send(text,src='text'){text=text.trim();if(!text||busy)return;busy=true;$('#go').disabled=true;$('#in').classList.remove('live');setSt('processing','Processing…');clearTimeout(resetT);
+ try{let r=await post({text,source:src});
+  if(r.needsConfirm){setSt('','Waiting for your confirmation…');const ok=await confirmBox(r.message,r.preview);if(!ok){show({ok:true,message:'Cancelled – nothing was changed.'});setSt('','Cancelled');return}setSt('processing','Running…');r=await post({text,source:src,confirmed:true,plan:r.plan,engine:r.engine})}
+  show(r);if(r.daily){DAILY=r.daily;renderPlan()}
+  setSt(r.ok?'success':'error',r.ok?`Done · ${r.engine==='gemini'?'understood by Gemini':'rule-based parser'}`:'Could not run that – edit the command and try again.');
+  if(r.ok)$('#in').value='';await load();resetT=setTimeout(()=>{if(!live&&!busy)setSt('','')},5000)}
+ catch(e){show({ok:false,message:e.name==='AbortError'?'The request timed out. Please try again.':'Request failed: '+e.message});setSt('error','Something went wrong – your command is still in the box, press Run to retry.')}
+ finally{busy=false;$('#go').disabled=false}}
+function show(r){const o=$('#out');o.style.display='block';o.className=r.ok?'ok':'no';o.textContent=r.message}
+$('#go').onclick=()=>send($('#in').value);$('#in').onkeydown=e=>{if(e.key==='Enter')send($('#in').value)};
+function confirmBox(msg,lines){return new Promise(res=>{$('#modal').innerHTML=`<div class="mask"><div class="card modal"><h2>${lines&&lines.length>1?'Review &amp; confirm':'Please confirm'}</h2><p style="margin-bottom:10px">${esc(msg)}</p>${lines&&lines.length>1?`<ul style="margin:0 0 16px 18px;color:var(--m)">${lines.map(l=>`<li style="margin:4px 0;color:${/DELETE/.test(l)?'var(--r)':'var(--t)'}">${esc(l.replace(/^\d+\.\s*/,''))}</li>`).join('')}</ul>`:'<div style="height:6px"></div>'}<div class="row" style="justify-content:flex-end"><button class="btn g" id="n">Cancel</button><button class="btn d" id="y" style="${lines&&lines.some(l=>/DELETE/.test(l))?'':'background:var(--v);color:#fff'}">Confirm</button></div></div></div>`;$('#y').focus();$('#y').onclick=()=>{$('#modal').innerHTML='';res(true)};$('#n').onclick=()=>{$('#modal').innerHTML='';res(false)}})}
+function renderPlan(){const d=DAILY,el=$('#plan');if(!d){el.innerHTML='';return}el.innerHTML=`<div class="card" style="margin-bottom:18px"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Daily plan · ${esc(d.date)} · ${d.engine==='gemini'?'Gemini':'rule-based'}</h3><button class="btn g" data-a="closeplan">Close</button></div><p style="margin:8px 0">${esc(d.summary)}</p>${d.blocks.map(b=>`<h3 style="margin-top:12px;color:var(--v2)">${esc(b.label)}</h3>${b.items.map(t=>`<div class="task"><div class="tt">${esc(t.title)}<div class="sm ${t.overdue?'od':''}">${esc(t.why)}${t.project?' · '+esc(t.project):''}</div></div><span class="pr ${esc(t.priority)}">${esc(t.priority)}</span></div>`).join('')}`).join('')||'<span class="sm">Nothing pending – enjoy the free day.</span>'}${d.note?`<div class="sm" style="margin-top:8px">${esc(d.note)}</div>`:''}</div>`}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,live=false;
+if(!SR){$('#mic').classList.add('off');$('#st').textContent='Voice input is not supported in this browser (use Chrome, Edge or Safari) – type commands below.';$('#mic').onclick=()=>setSt('error','Voice input is not supported here – type your command below.')}
+else{rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let heard='',failed=false,cancelled=false,wd;
+ const ME={'not-allowed':'Microphone permission was denied – allow it in the browser, or type below.','service-not-allowed':'Speech recognition is blocked – type your command below.','no-speech':'I did not hear anything – try again or type below.','audio-capture':'No microphone found – type your command below.','network':'The speech service is unreachable – type your command below.','language-not-supported':'This language is not supported for voice.'};
+ rec.onstart=()=>{live=true;failed=cancelled=false;heard='';$('#in').value='';$('#in').classList.add('live');setSt('listening','Listening… speak now (Esc to cancel)');clearTimeout(wd);wd=setTimeout(()=>{try{rec.stop()}catch{}},12000)};
+ rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;heard=t;$('#in').value=t};
+ rec.onerror=e=>{if(e.error==='aborted')return;failed=true;setSt('error',ME[e.error]||'Voice error: '+e.error)};
+ rec.onend=()=>{clearTimeout(wd);live=false;$('#in').classList.remove('live');if(failed||cancelled)return;const t=($('#in').value||heard).trim();if(!t){setSt('error',ME['no-speech']);return}if($('#auto').checked)send(t,'voice');else setSt('','Transcript ready – edit it if needed, then press Run.')};
+ $('#mic').onclick=()=>{if(busy)return;if(live){rec.stop();return}try{rec.start()}catch{setSt('error','Could not start the microphone – try again or type below.')}};
+ $('#in').addEventListener('input',()=>{if(live){cancelled=true;rec.abort();setSt('','Voice stopped – finish typing, then press Run.')}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&live){cancelled=true;rec.abort();setSt('','Cancelled')}})}
+// data + views
+async function load(){S=await api('/api/state');{const u=$('#undo');u.style.display=S.undo?'inline-flex':'none';u.textContent='↶ Undo: '+(S.undo||'').slice(0,40);u.onclick=()=>send('undo')}$('#ai').innerHTML=S.ai?`<i data-lucide="sparkles" style="width:14px;vertical-align:-2px"></i> Gemini on<br>${esc(S.model)}`:'Rule-based mode<br>(no API key)';render()}
+document.querySelectorAll('.nav[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.nav[data-v]').forEach(x=>x.classList.toggle('a',x===b));render()});
+$('#tg').onclick=()=>{$('#sb').classList.toggle('c')};
+const pjName=id=>(S.projects.find(p=>p.id===id)||{}).name;
+function st(){const T=S.tasks,d=T.filter(t=>t.done),p=T.filter(t=>!t.done),od=p.filter(t=>t.due&&t.due<today());return{T,d,p,od,rate:T.length?Math.round(d.length/T.length*100):0}}
+function taskRow(t){const od=!t.done&&t.due&&t.due<today();return`<div class="task ${t.done?'done':''}"><button class="ck" data-a="tog" data-id="${t.id}" aria-label="Toggle"><i data-lucide="check"></i></button><div class="tt" data-a="edit" data-id="${t.id}" title="Click to rename">${esc(t.title)}<div class="sm">${t.pname?esc(t.pname)+' · ':''}${t.due?`<span class="${od?'od':''}">${od?'Overdue · ':'Due '}${esc(t.due)}</span>`:'No due date'}</div></div><button class="pr ${esc(t.priority)}" data-a="pri" data-id="${t.id}" title="Click to change priority">${esc(t.priority)}</button><button data-a="del" data-id="${t.id}" aria-label="Delete" style="color:var(--m)"><i data-lucide="trash-2" style="width:16px"></i></button></div>`}
+function donut(a,b,c){const t=a+b+c||1,R=44,C=2*Math.PI*R;let o=0;const seg=(v,col)=>{const l=v/t*C,s=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=l;return s};
+ return`<svg viewBox="0 0 120 120" width="150"><circle r="${R}" cx="60" cy="60" fill="none" stroke="#2e2e37" stroke-width="14"/>${seg(a,'#34d399')}${seg(b,'#8b5cf6')}${seg(c,'#f87171')}<text x="60" y="64" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#ececf1">${Math.round(a/t*100)}%</text></svg>`}
+function week(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});const n=days.map(d=>S.tasks.filter(t=>t.completed_at&&iso(new Date(t.completed_at))===d).length),mx=Math.max(1,...n);
+ return`<svg viewBox="0 0 280 120" width="100%">${n.map((v,i)=>{const h=v/mx*80;return`<g><rect x="${i*40+8}" y="${90-h}" width="24" height="${h||2}" rx="5" fill="${v?'#8b5cf6':'#2e2e37'}"><title>${days[i]}: ${v} completed</title></rect><text x="${i*40+20}" y="${86-h}" text-anchor="middle">${v||''}</text><text x="${i*40+20}" y="108" text-anchor="middle">${days[i].slice(5)}</text></g>`}).join('')}</svg>`}
+function render(){const v=$('#view'),{T,d,p,od,rate}=st();
+ if(view==='dash'){const ip=p.length-od.length;v.innerHTML=`<h2>Dashboard</h2>${T.length?'':`<div class="card" style="margin-bottom:14px"><b>No data yet.</b> Say "add task …" or <button class="btn" data-a="demo" style="margin-left:6px">Load demo data</button></div>`}
+ <div class="grid g4" style="margin-bottom:14px">${[['Total',T.length],['Completed',d.length],['Pending',p.length],['Overdue',od.length],['Completion',rate+'%']].map(([k,x])=>`<div class="card stat"><b ${k==='Overdue'&&x?'class="od"':''}>${x}</b><span>${k}</span></div>`).join('')}</div>
+ <div class="grid g3"><div class="card"><h3>Task status</h3><div class="row" style="align-items:center">${donut(d.length,ip,od.length)}<div class="sm" style="line-height:2"><span style="color:var(--g)">●</span> Done ${d.length}<br><span style="color:var(--v2)">●</span> Pending ${ip}<br><span style="color:var(--r)">●</span> Overdue ${od.length}</div></div></div>
+ <div class="card"><h3>Completed · last 7 days</h3>${week()}</div>
+ <div class="card"><h3>Project progress</h3>${S.projects.length?S.projects.map(pr=>{const x=T.filter(t=>t.project_id===pr.id),y=x.filter(t=>t.done).length,pc=x.length?Math.round(y/x.length*100):0;return`<div style="margin-bottom:12px"><div class="row sm" style="justify-content:space-between"><span style="color:var(--t)">${esc(pr.name)}</span><span>${y}/${x.length} · ${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join(''):'<span class="sm">No projects yet.</span>'}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Up next</h3>${p.slice(0,5).map(taskRow).join('')||'<span class="sm">Nothing pending.</span>'}</div>
+ <div class="tools" style="margin-top:14px"><button class="btn g" data-a="plan"><i data-lucide="calendar-check" style="width:16px"></i>Plan my day</button><button class="btn g" data-a="demo"><i data-lucide="database" style="width:16px"></i>Load demo data</button><button class="btn g" data-a="reset"><i data-lucide="eraser" style="width:16px"></i>Reset all data</button></div>`}
+ if(view==='tasks'){const k=qs.toLowerCase(),f=T.filter(t=>(filt==='all'||(filt==='pending'&&!t.done)||(filt==='done'&&t.done)||(filt==='overdue'&&!t.done&&t.due&&t.due<today()))&&(!k||t.title.toLowerCase().includes(k)||(t.pname||'').toLowerCase().includes(k)));
+ v.innerHTML=`<h2>Tasks</h2><div class="tools"><input id="q" placeholder="Search tasks…" value="${esc(qs)}"><select id="f">${['all','pending','done','overdue'].map(x=>`<option ${x===filt?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="tools"><input id="nt" placeholder="New task" style="flex:1"><input id="nd" type="date"><select id="np"><option>medium</option><option>high</option><option>low</option></select><select id="npj"><option value="">No project</option>${S.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="btn" data-a="add">Add</button></div>
+ <div class="card">${f.map(taskRow).join('')||'<span class="sm">No tasks match.</span>'}</div>`;
+ $('#q').oninput=e=>{qs=e.target.value;const c=e.target.selectionStart;render();$('#q').focus();$('#q').setSelectionRange(c,c)};$('#f').onchange=e=>{filt=e.target.value;render()}}
+ if(view==='projects'){v.innerHTML=`<h2>Projects</h2><div class="tools"><input id="np2" placeholder="New project name"><button class="btn" data-a="addp">Create</button></div><div class="grid g3">${S.projects.map(pr=>{const x=T.filter(t=>t.project_id===pr.id),y=x.filter(t=>t.done).length,pc=x.length?Math.round(y/x.length*100):0;return`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(pr.name)}</b><button data-a="delp" data-id="${pr.id}" style="color:var(--m)"><i data-lucide="trash-2" style="width:16px"></i></button></div><div class="sm" style="margin:6px 0 10px">${y} of ${x.length} tasks done</div><div class="bar"><i style="width:${pc}%"></i></div><div style="margin-top:10px">${x.filter(t=>!t.done).slice(0,4).map(t=>`<div class="sm">• ${esc(t.title)}</div>`).join('')}</div></div>`}).join('')||'<span class="sm">No projects yet – try "create project Launch Week".</span>'}</div>`}
+ if(view==='history'){v.innerHTML=`<h2>Activity history</h2><div class="card">${S.history.map(h=>`<div class="hist"><div class="row" style="justify-content:space-between"><b>${h.ok?'✓':'✗'} ${esc(h.input)}</b><span class="sm">${new Date(h.ts).toLocaleString()}</span></div><pre>${esc(h.result)}</pre><span class="chip">${esc(h.source)}</span> <span class="chip">${h.engine==='gemini'?'Gemini':h.engine==='claude'?'Claude':'rules'}</span> <span class="chip">${esc(h.action)}</span></div>`).join('')||'<span class="sm">No commands run yet.</span>'}</div>`}
+ icons()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,t=S.tasks.find(x=>x.id==id);
+ if(a==='tog')S=await api('/api/tasks/'+id,'PATCH',{done:!t.done});
+ else if(a==='pri')S=await api('/api/tasks/'+id,'PATCH',{priority:{high:'medium',medium:'low',low:'high'}[t.priority]});
+ else if(a==='edit'){const n=prompt('Rename task',t.title);if(n)S=await api('/api/tasks/'+id,'PATCH',{title:n})}
+ else if(a==='del'){if(await confirmBox(`Delete task "${t.title}"?`))S=await api('/api/tasks/'+id,'DELETE')}
+ else if(a==='delp'){if(await confirmBox('Delete this project? Its tasks will be kept but unassigned.'))S=await api('/api/projects/'+id,'DELETE')}
+ else if(a==='add'){const n=$('#nt').value;if(!n.trim())return;S=await api('/api/tasks','POST',{title:n,due:$('#nd').value||null,priority:$('#np').value,project_id:+$('#npj').value||null})}
+ else if(a==='addp'){S=await api('/api/projects','POST',{name:$('#np2').value})}
+ else if(a==='demo'){const r=await api('/api/demo','POST');S=r;show({ok:true,message:r.added?`Loaded demo data (${r.added} tasks added).`:'Demo data is already loaded – nothing was added.'})}
+ else if(a==='plan'){DAILY=await api('/api/plan','POST');renderPlan();return}
+ else if(a==='closeplan'){DAILY=null;renderPlan();return}
+ else if(a==='reset'){if(await confirmBox('Delete ALL tasks, projects and history?'))S=await api('/api/reset','POST')}
+ await load()});
+load();
+</script></body></html>
