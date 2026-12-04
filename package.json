@@ -1,0 +1,16 @@
+{
+  "name": "voxpilot",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning test.mjs",
+    "check-ai": "node --disable-warning=ExperimentalWarning check-ai.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0 || ^2.0.0"
+  }
+}
